@@ -337,7 +337,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Add Wish Card into Right Column (with Max 5 limit and Squeeze into Crystal Memory Orb)
+  // Global Max Visible Cards Limit (Strictly 3 cards on all devices)
+  const MAX_VISIBLE_CARDS = 3;
+
+  // Add Wish Card into Right Column (with Max 3 limit, Right Swipe Dismiss & Squeeze into Crystal Memory Orb)
   const addWishCardToUI = (wish, isRemote = false) => {
     if (!wishCardsContainer) return;
 
@@ -352,23 +355,107 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (wish.type === 'story_note') {
       card.innerHTML = `
+        <button class="wish-card-close-btn" title="收纳进拾光阁">&times;</button>
         <div class="wish-pill-badge story-note-pill">📜 读《${wish.story}》感悟 · ${wish.time}</div>
         <div class="wish-user-name">✨ ${wish.name} 的感悟札记</div>
         <div class="wish-content-text">“${wish.content}”</div>
       `;
     } else {
       card.innerHTML = `
+        <button class="wish-card-close-btn" title="收纳进拾光阁">&times;</button>
         <div class="wish-pill-badge">✨ 七夕星愿 · ${wish.time}</div>
         <div class="wish-user-name">✨ ${wish.name}</div>
         <div class="wish-content-text">“${wish.content}”</div>
       `;
     }
 
+    const archiveThisCard = () => {
+      if (card.classList.contains('swiping-out') || card.classList.contains('squeezing-out-to-orb')) return;
+      card.classList.add('swiping-out');
+      card.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease';
+      card.style.transform = 'translateX(120%)';
+      card.style.opacity = '0';
+
+      const archivedItem = {
+        id: card.dataset.id || '',
+        type: card.dataset.type || 'pure_wish',
+        story: card.dataset.story || '',
+        name: card.dataset.name || '匿名的星愿人',
+        content: card.dataset.content || '',
+        time: card.dataset.time || ''
+      };
+
+      setTimeout(() => {
+        if (card.parentNode === wishCardsContainer) {
+          wishCardsContainer.removeChild(card);
+        }
+
+        archivedWishes.unshift(archivedItem);
+        if (orbCountBadge) orbCountBadge.textContent = archivedWishes.length;
+
+        if (memoryOrbBtn) {
+          memoryOrbBtn.classList.remove('pulse');
+          void memoryOrbBtn.offsetWidth;
+          memoryOrbBtn.classList.add('pulse');
+        }
+        audio.playOrbChime();
+      }, 280);
+    };
+
+    // Close button click
+    const closeBtn = card.querySelector('.wish-card-close-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        archiveThisCard();
+      });
+    }
+
+    // Touch Swipe-Right to Dismiss Gesture (Mobile & Touch Devices)
+    let startX = 0;
+    let startY = 0;
+    let currentX = 0;
+    let isSwiping = false;
+
+    card.addEventListener('touchstart', (e) => {
+      if (!e.touches || !e.touches[0]) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      currentX = 0;
+      isSwiping = false;
+      card.style.transition = 'none';
+    }, { passive: true });
+
+    card.addEventListener('touchmove', (e) => {
+      if (!e.touches || !e.touches[0]) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+
+      if (dx > 6 && Math.abs(dx) > Math.abs(dy)) {
+        isSwiping = true;
+        currentX = dx;
+        card.style.transform = `translateX(${dx}px)`;
+        card.style.opacity = `${Math.max(0.1, 1 - dx / 220)}`;
+      }
+    }, { passive: true });
+
+    card.addEventListener('touchend', (e) => {
+      if (!isSwiping) return;
+      isSwiping = false;
+
+      if (currentX > 40) {
+        archiveThisCard();
+      } else {
+        card.style.transition = 'transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease';
+        card.style.transform = 'translateX(0)';
+        card.style.opacity = '1';
+      }
+    });
+
     wishCardsContainer.prepend(card);
 
-    // If cards exceed MAX_VISIBLE_CARDS (5 on desktop, 3 on mobile), squeeze oldest card into memory orb
-    const limit = getMaxVisibleCards();
-    if (wishCardsContainer.children.length > limit) {
+    // If cards exceed MAX_VISIBLE_CARDS (3), squeeze oldest card into memory orb
+    if (wishCardsContainer.children.length > MAX_VISIBLE_CARDS) {
       const bottomCard = wishCardsContainer.lastElementChild;
       
       const archivedItem = {
