@@ -997,6 +997,25 @@ html, body {
     justify-content: center;
   }
 
+  .input-box {
+    width: 100%;
+    flex: 1 1 100%;
+    margin-top: 2px;
+    gap: 6px;
+  }
+
+  .input-box input {
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+
+  .input-box .action-btn {
+    padding: 7px 14px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+
   .modal-content {
     padding: 24px 20px;
     border-radius: 24px;
