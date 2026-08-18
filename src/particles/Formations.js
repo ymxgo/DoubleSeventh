@@ -438,13 +438,24 @@ export class Formations {
     const validPositions = [];
     const step = 2;
 
+    // Responsive Aspect Ratio Calibration (Perfect for 9:16 Phones & 4:3 iPads / Desktops)
+    const aspect = typeof window !== 'undefined' ? (window.innerWidth / window.innerHeight) : 1.77;
+    let scale = 0.62;
+    if (aspect < 0.85) {
+      const mobileRatio = Math.max(0.52, aspect / 0.85);
+      scale = 0.62 * mobileRatio;
+      if (text.length >= 4) {
+        scale *= 0.88;
+      }
+    }
+
     for (let y = 0; y < h; y += step) {
       for (let x = 0; x < w; x += step) {
         const index = (y * w + x) * 4;
         if (pixels[index + 3] > 60) {
           validPositions.push({
-            x: (x - w / 2) * 0.62,
-            y: -(y - h / 2) * 0.62 - 8,
+            x: (x - w / 2) * scale,
+            y: -(y - h / 2) * scale - 8,
             alpha: pixels[index + 3] / 255
           });
         }

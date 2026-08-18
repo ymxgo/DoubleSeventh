@@ -921,11 +921,13 @@ export class Engine {
       }
     });
 
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
     const onPointerDown = (e) => {
       if (e.target.closest('.ui-container') || e.target.closest('.modal') || e.target.closest('.game-hud') || e.target.closest('.polaroid-badge')) return;
       this.isDragging = true;
-      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      const clientX = e.clientX ?? (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+      const clientY = e.clientY ?? (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
 
       this.pointerDownPos = { x: clientX, y: clientY };
       this.pointerDownTime = Date.now();
@@ -934,8 +936,8 @@ export class Engine {
     };
 
     const onPointerMove = (e) => {
-      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      const clientX = e.clientX ?? (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+      const clientY = e.clientY ?? (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
 
       if (this.isDragging) {
         const deltaMove = {
@@ -960,42 +962,65 @@ export class Engine {
       }
     };
 
-    const onPointerUp = (e) => {
-      this.isDragging = false;
-    };
-
-    window.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerUp);
-
-    window.addEventListener('touchstart', onPointerDown, { passive: true });
-    window.addEventListener('touchmove', onPointerMove, { passive: true });
-    window.addEventListener('touchend', onPointerUp);
-
-    window.addEventListener('click', (e) => {
-      if (e.target.closest('.ui-container') || e.target.closest('.modal') || e.target.closest('.game-hud') || e.target.closest('.polaroid-badge')) return;
-
+    const handleTapOrClick = (clientX, clientY) => {
       const clickDuration = Date.now() - this.pointerDownTime;
-      if (this.dragDistance > 6 || clickDuration > 220) {
+      const maxDrag = isTouchDevice ? 26 : 8;
+      const maxDuration = isTouchDevice ? 550 : 260;
+
+      if (this.dragDistance > maxDrag || clickDuration > maxDuration) {
         return;
       }
 
       if (this.isGameModeActive) {
-        this.spawnMagpieBridgeParticle(e.clientX, e.clientY);
+        this.spawnMagpieBridgeParticle(clientX, clientY);
         return;
       }
 
-      const clickedStory = this.checkParticleRaycastClick(e.clientX, e.clientY);
+      const clickedStory = this.checkParticleRaycastClick(clientX, clientY);
       if (clickedStory) {
         if (this.onStoryClickCallback) {
           this.onStoryClickCallback(clickedStory);
         }
       } else {
-        this.triggerExplosion(e.clientX, e.clientY);
+        this.triggerExplosion(clientX, clientY);
         if (this.onSparkCallback) {
-          this.onSparkCallback(e.clientX / window.innerWidth);
+          this.onSparkCallback(clientX / window.innerWidth);
         }
       }
+    };
+
+    let touchHandled = false;
+
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', () => { this.isDragging = false; });
+
+    window.addEventListener('touchstart', (e) => {
+      touchHandled = false;
+      onPointerDown(e);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', onPointerMove, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      this.isDragging = false;
+      if (e.target.closest('.ui-container') || e.target.closest('.modal') || e.target.closest('.game-hud') || e.target.closest('.polaroid-badge')) return;
+      
+      const touch = e.changedTouches && e.changedTouches[0];
+      const clientX = touch ? touch.clientX : (this.pointerDownPos ? this.pointerDownPos.x : 0);
+      const clientY = touch ? touch.clientY : (this.pointerDownPos ? this.pointerDownPos.y : 0);
+      
+      handleTapOrClick(clientX, clientY);
+      touchHandled = true;
+    });
+
+    window.addEventListener('click', (e) => {
+      if (touchHandled) {
+        touchHandled = false;
+        return;
+      }
+      if (e.target.closest('.ui-container') || e.target.closest('.modal') || e.target.closest('.game-hud') || e.target.closest('.polaroid-badge')) return;
+      handleTapOrClick(e.clientX, e.clientY);
     });
   }
 
@@ -1012,6 +1037,9 @@ export class Engine {
       (clientX / window.innerWidth) * 2 - 1,
       -(clientY / window.innerHeight) * 2 + 1
     );
+
+    const isMobileOrTablet = window.innerWidth < 1024 || ('ontouchstart' in window);
+    this.raycaster.params.Points.threshold = isMobileOrTablet ? 35 : 16;
 
     this.raycaster.setFromCamera(mouseVec, this.camera);
     const intersects = this.raycaster.intersectObject(this.points);
@@ -1044,6 +1072,9 @@ export class Engine {
       (clientX / window.innerWidth) * 2 - 1,
       -(clientY / window.innerHeight) * 2 + 1
     );
+
+    const isMobileOrTablet = window.innerWidth < 1024 || ('ontouchstart' in window);
+    this.raycaster.params.Points.threshold = isMobileOrTablet ? 38 : 16;
 
     this.raycaster.setFromCamera(mouseVec, this.camera);
     const intersects = this.raycaster.intersectObject(this.points);

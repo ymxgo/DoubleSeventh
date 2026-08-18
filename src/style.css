@@ -18,8 +18,20 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+body, header, main, footer, div, span, p, h1, h2, h3, button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Explicit Full Input & Typing Support on iOS / Safari / Apple Devices */
+input, textarea {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  pointer-events: auto !important;
+  -webkit-appearance: none;
 }
 
 html, body {
@@ -304,7 +316,7 @@ html, body {
   }
 }
 
-/* Squeeze into Crystal Memory Orb Animation (超过 5 张时最前/旧卡片划入宝珠) */
+/* Squeeze into Crystal Memory Orb Animation */
 .wish-item-card.squeezing-out-to-orb {
   animation: squeezeFlyToCrystalOrb 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   pointer-events: none;
@@ -554,7 +566,7 @@ html, body {
   border-radius: 14px;
   padding: 9px 14px;
   color: #ffffff;
-  font-size: 13.5px;
+  font-size: 14px;
   font-family: var(--font-apple);
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -622,7 +634,7 @@ html, body {
 }
 
 .wish-btn:hover {
-  transform: translateY(-2px) scale(1.02);
+  transform: translateY(-2px scale(1.02));
   box-shadow: 0 8px 28px rgba(255, 92, 138, 0.6);
 }
 
@@ -641,6 +653,8 @@ html, body {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
+  user-select: auto;
+  -webkit-user-select: auto;
 }
 
 .modal.active {
@@ -667,6 +681,8 @@ html, body {
   border-radius: 28px;
   position: relative;
   overflow: hidden;
+  user-select: auto;
+  -webkit-user-select: auto;
 }
 
 .modal-header {
@@ -720,6 +736,8 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  user-select: auto;
+  -webkit-user-select: auto;
 }
 
 .form-group label {
@@ -733,9 +751,9 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-top: 1px solid rgba(255, 255, 255, 0.26);
   border-radius: 14px;
-  padding: 10px 14px;
+  padding: 11px 14px;
   color: #ffffff;
-  font-size: 13.5px;
+  font-size: 16px !important; /* Critical for iOS Safari: 16px avoids viewport auto-zooming */
   font-family: var(--font-apple);
   outline: none;
   resize: none;
@@ -891,7 +909,7 @@ html, body {
   }
 
   .poetry-card {
-    display: none; /* 移动竖屏隐藏诗词卡片，释放屏幕正前方给 3D 核心星云视觉 */
+    display: none;
   }
 
   /* 移动竖屏右侧消息框自适应微缩贴合 */
@@ -956,32 +974,33 @@ html, body {
 
   /* 移动竖屏底部极简控制坞 */
   .ui-container {
-    bottom: 16px;
-    width: 92%;
+    bottom: 14px;
+    width: 94%;
   }
 
   .control-panel {
-    padding: 12px 14px;
-    gap: 10px;
-    border-radius: 24px;
+    padding: 10px 12px;
+    gap: 8px;
+    border-radius: 22px;
   }
 
   .mode-tabs {
-    gap: 6px;
-    width: calc(100% - 44px);
+    gap: 5px;
+    width: calc(100% - 40px);
     justify-content: flex-start;
+    flex-wrap: wrap;
   }
 
   .tab-btn {
-    padding: 7px 11px;
-    font-size: 12px;
-    border-radius: 12px;
-    gap: 4px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    border-radius: 11px;
+    gap: 3px;
   }
 
   .memory-crystal-orb {
-    width: 36px;
-    height: 36px;
+    width: 35px;
+    height: 35px;
   }
 
   .control-group {
@@ -989,7 +1008,7 @@ html, body {
     gap: 6px;
   }
 
-  .wish-btn, .polaroid-btn, .icon-btn {
+  .wish-btn, .polaroid-btn {
     padding: 7px 12px;
     font-size: 11.5px;
     border-radius: 12px;
@@ -1005,28 +1024,23 @@ html, body {
   }
 
   .input-box input {
-    padding: 7px 12px;
-    font-size: 12px;
+    padding: 8px 12px;
+    font-size: 14px !important;
     border-radius: 12px;
   }
 
   .input-box .action-btn {
-    padding: 7px 14px;
+    padding: 8px 14px;
     font-size: 12px;
     border-radius: 12px;
   }
 
   .modal-content {
-    padding: 24px 20px;
-    border-radius: 24px;
+    padding: 22px 18px;
+    border-radius: 22px;
   }
 
   .modal-header h2 {
-    font-size: 17px;
-  }
-
-  .form-group input, .form-group textarea {
-    padding: 9px 12px;
-    font-size: 13px;
+    font-size: 16.5px;
   }
 }
