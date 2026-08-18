@@ -1,11 +1,12 @@
 /**
  * Entry Orchestrator for 3D Cosmic Magpie Bridge & Volumetric Heart
- * Interactive Storytelling, Audio Synthesis, Story Notes & 3D Polaroid Photo Capture
+ * Real-time Multi-User Live Broadcast Channel, 00s Romance & Mobile Portrait Adaptation
  */
 import './style.css';
 import { Engine } from './particles/Engine.js';
 import { SoundSynth } from './audio/SoundSynth.js';
 import { getRandomStory } from './data/stories.js';
+import { RealtimeChannel } from './network/RealtimeChannel.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('canvas');
@@ -13,6 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const engine = new Engine(canvas);
   const audio = new SoundSynth();
+
+  // Responsive Max Cards Rule (5 on Desktop, 3 on Mobile Portrait)
+  const getMaxVisibleCards = () => (window.innerWidth <= 768 || window.innerHeight > window.innerWidth ? 3 : 5);
 
   // Mode Tabs & Action Buttons
   const tabBtns = document.querySelectorAll('.tab-btn');
@@ -65,7 +69,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentWishType = 'pure_wish';
   let noteStoryTitle = '';
   const archivedWishes = [];
-  const MAX_VISIBLE_CARDS = 3; // 右侧最多保留 3 张卡片，第 4 张自动挤入拾光宝阁
 
   // Audio Activation on first user gesture
   const initAudioOnFirstGesture = () => {
@@ -97,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (polaroidBadge) polaroidBadge.style.display = 'flex';
       audio.playChime();
 
-      // Switch to Reunion mode automatically so user sees the 3D Polaroid with the crystal heart
+      // Switch to Reunion (心动暴击) mode automatically
       tabBtns.forEach((b) => b.classList.remove('active'));
       const reunionBtn = document.querySelector('.tab-btn[data-mode="reunion"]');
       if (reunionBtn) reunionBtn.classList.add('active');
@@ -181,10 +184,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Custom Calligraphy Text
-  const updateCustomText = () => {
-    if (!textInput) return;
-    const text = textInput.value.trim();
+  // Custom Calligraphy Text (私藏告白)
+  const updateCustomText = (textOverride) => {
+    const text = textOverride || (textInput ? textInput.value.trim() : '七夕快乐');
     if (!text) return;
     tabBtns.forEach((b) => b.classList.remove('active'));
     document.querySelector('.tab-btn[data-mode="text"]')?.classList.add('active');
@@ -192,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
     audio.playChime();
   };
 
-  if (updateTextBtn) updateTextBtn.addEventListener('click', updateCustomText);
+  if (updateTextBtn) updateTextBtn.addEventListener('click', () => updateCustomText());
   if (textInput) {
     textInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') updateCustomText();
@@ -293,14 +295,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 入口 1：左下角的“许下七夕星愿”（纯用户自己的星愿，展示到右侧时不带故事名头）
+  // 入口 1：投递心动（纯个人星愿，展示时不带故事名头）
   if (openWishBtn && wishModal) {
     openWishBtn.addEventListener('click', () => {
       currentWishType = 'pure_wish';
       noteStoryTitle = '';
-      if (wishModalTitle) wishModalTitle.textContent = '✨ 七夕星语 · 许愿池';
-      if (wishModalDesc) wishModalDesc.textContent = '写下你的七夕祝福或心愿，它将化作千颗黄金流星飞入银河星海！';
-      if (wishContentLabel) wishContentLabel.textContent = '您的七夕心愿';
+      if (wishModalTitle) wishModalTitle.textContent = '💌 投递心动 · 实时星愿大厅';
+      if (wishModalDesc) wishModalDesc.textContent = '写下你的心动告白或真挚祝福，它将化作黄金流星在全网所有在线网友的星空中实时划过！';
+      if (wishContentLabel) wishContentLabel.textContent = '您的心动告白';
       if (wishInput) wishInput.placeholder = '愿执子之手，与子偕老；愿所求皆如愿...';
       
       wishModal.style.display = 'flex';
@@ -308,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 入口 2：故事模态框里的“感悟札记”（必须包含该故事的名头，作为爱情札记/感悟）
+  // 入口 2：故事模态框里的“感悟札记”（必须包含该故事的名头）
   if (storyWishTrigger && wishModal) {
     storyWishTrigger.addEventListener('click', () => {
       currentWishType = 'story_note';
@@ -319,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (wishModalTitle) wishModalTitle.textContent = '📜 爱情札记 · 感悟星愿';
-      if (wishModalDesc) wishModalDesc.textContent = `为《${noteStoryTitle}》写下您的浪漫感悟或札记，化作星光长存于银河！`;
+      if (wishModalDesc) wishModalDesc.textContent = `为《${noteStoryTitle}》写下您的心动札记，实时广播并化作星光长存！`;
       if (wishContentLabel) wishContentLabel.textContent = `读《${noteStoryTitle}》有感 / 寄语`;
       if (wishInput) wishInput.placeholder = '写下你对这段爱情的触动、祈愿与感悟...';
 
@@ -335,27 +337,101 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 核心投递：瞬时关闭中央弹窗（零模糊残留），生成金色飞行卡片自中央起飞滑翔至右上角入列！
+  // Add Wish Card into Right Column (with Max 5 limit and Squeeze into Crystal Memory Orb)
+  const addWishCardToUI = (wish, isRemote = false) => {
+    if (!wishCardsContainer) return;
+
+    const card = document.createElement('div');
+    card.className = 'wish-item-card glassmorphism';
+    card.dataset.id = wish.id || '';
+    card.dataset.type = wish.type || 'pure_wish';
+    card.dataset.story = wish.story || '';
+    card.dataset.name = wish.name || '匿名的星愿人';
+    card.dataset.content = wish.content || '';
+    card.dataset.time = wish.time || '刚刚';
+
+    if (wish.type === 'story_note') {
+      card.innerHTML = `
+        <div class="wish-pill-badge story-note-pill">📜 读《${wish.story}》感悟 · ${wish.time}</div>
+        <div class="wish-user-name">✨ ${wish.name} 的感悟札记</div>
+        <div class="wish-content-text">“${wish.content}”</div>
+      `;
+    } else {
+      card.innerHTML = `
+        <div class="wish-pill-badge">✨ 七夕星愿 · ${wish.time}</div>
+        <div class="wish-user-name">✨ ${wish.name}</div>
+        <div class="wish-content-text">“${wish.content}”</div>
+      `;
+    }
+
+    wishCardsContainer.prepend(card);
+
+    // If cards exceed MAX_VISIBLE_CARDS (5 on desktop, 3 on mobile), squeeze oldest card into memory orb
+    const limit = getMaxVisibleCards();
+    if (wishCardsContainer.children.length > limit) {
+      const bottomCard = wishCardsContainer.lastElementChild;
+      
+      const archivedItem = {
+        id: bottomCard.dataset.id || '',
+        type: bottomCard.dataset.type || 'pure_wish',
+        story: bottomCard.dataset.story || '',
+        name: bottomCard.dataset.name || '匿名的星愿人',
+        content: bottomCard.dataset.content || '',
+        time: bottomCard.dataset.time || ''
+      };
+
+      bottomCard.classList.add('squeezing-out-to-orb');
+
+      setTimeout(() => {
+        if (bottomCard.parentNode === wishCardsContainer) {
+          wishCardsContainer.removeChild(bottomCard);
+        }
+
+        archivedWishes.unshift(archivedItem);
+        if (orbCountBadge) orbCountBadge.textContent = archivedWishes.length;
+
+        if (memoryOrbBtn) {
+          memoryOrbBtn.classList.remove('pulse');
+          void memoryOrbBtn.offsetWidth;
+          memoryOrbBtn.classList.add('pulse');
+        }
+        audio.playOrbChime();
+      }, 650);
+    }
+  };
+
+  // Realtime Live Broadcasting Channel
+  const realtime = new RealtimeChannel({
+    onWish: (incomingWish, fromRemote) => {
+      // 1. Spawns golden meteor rain for everyone online
+      try {
+        if (engine && typeof engine.addWishParticle === 'function') {
+          engine.addWishParticle(incomingWish.content);
+        }
+      } catch (e) {}
+
+      // 2. Play soft celestial chime
+      audio.playSpark(0.8);
+
+      // 3. Add to right column
+      addWishCardToUI(incomingWish, fromRemote);
+    }
+  });
+
+  // Local Submit Handler (Instant Flight -> Publish to Realtime Channel)
   if (submitWishBtn && wishModal) {
     submitWishBtn.addEventListener('click', () => {
-      const name = (wishNameInput && wishNameInput.value.trim()) || (currentWishType === 'story_note' ? '感悟星人' : '匿名的星愿人');
+      const name = (wishNameInput && wishNameInput.value.trim()) || (currentWishType === 'story_note' ? '纯爱星人' : '纯爱战神');
       const content = (wishInput && wishInput.value.trim()) || (currentWishType === 'story_note' ? '愿天下有情人终成眷属。' : '愿执子之手，与子偕老；愿所求皆如愿。');
       const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-      // 1. 瞬间关闭全屏模态框（彻底消除任何模糊遮罩与 GPU 锁）
+      // 1. 瞬间关闭全屏模态框（彻底消除模糊遮罩）
       wishModal.classList.remove('active');
       wishModal.style.display = 'none';
       if (wishInput) wishInput.value = '';
 
       // 2. 播放投递音效与 3D WebGL 流星雨
       audio.playSpark(2.0);
-      try {
-        if (engine && typeof engine.addWishParticle === 'function') {
-          engine.addWishParticle(content);
-        }
-      } catch (e) {
-        console.warn('Particle trigger:', e);
-      }
 
       // 3. 创建在屏幕中央起飞、飞渡到右上角的实体流光卡片
       const flyCard = document.createElement('div');
@@ -377,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       document.body.appendChild(flyCard);
 
-      // 4. 飞行 500ms 到达右上角后无缝替换为持久卡片
+      // 4. 飞行 500ms 到达右上角后发布并插入持久卡片
       setTimeout(() => {
         if (flyCard.parentNode) {
           flyCard.parentNode.removeChild(flyCard);
@@ -385,62 +461,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         audio.playChime();
 
-        if (wishCardsContainer) {
-          const card = document.createElement('div');
-          card.className = 'wish-item-card glassmorphism';
-          card.dataset.type = currentWishType;
-          card.dataset.story = noteStoryTitle;
-          card.dataset.name = name;
-          card.dataset.content = content;
-          card.dataset.time = timestamp;
-
-          if (currentWishType === 'story_note') {
-            card.innerHTML = `
-              <div class="wish-pill-badge story-note-pill">📜 读《${noteStoryTitle}》感悟 · ${timestamp}</div>
-              <div class="wish-user-name">✨ ${name} 的感悟札记</div>
-              <div class="wish-content-text">“${content}”</div>
-            `;
-          } else {
-            card.innerHTML = `
-              <div class="wish-pill-badge">✨ 七夕星愿 · ${timestamp}</div>
-              <div class="wish-user-name">✨ ${name}</div>
-              <div class="wish-content-text">“${content}”</div>
-            `;
-          }
-
-          wishCardsContainer.prepend(card);
-
-          // 5. 超过 3 张时，最早/最旧的卡片自动缩入拾光宝阁
-          if (wishCardsContainer.children.length > MAX_VISIBLE_CARDS) {
-            const bottomCard = wishCardsContainer.lastElementChild;
-            
-            const archivedItem = {
-              type: bottomCard.dataset.type || 'pure_wish',
-              story: bottomCard.dataset.story || '',
-              name: bottomCard.dataset.name || '匿名的星愿人',
-              content: bottomCard.dataset.content || '',
-              time: bottomCard.dataset.time || ''
-            };
-
-            bottomCard.classList.add('squeezing-out-to-orb');
-
-            setTimeout(() => {
-              if (bottomCard.parentNode === wishCardsContainer) {
-                wishCardsContainer.removeChild(bottomCard);
-              }
-
-              archivedWishes.unshift(archivedItem);
-              if (orbCountBadge) orbCountBadge.textContent = archivedWishes.length;
-
-              if (memoryOrbBtn) {
-                memoryOrbBtn.classList.remove('pulse');
-                void memoryOrbBtn.offsetWidth;
-                memoryOrbBtn.classList.add('pulse');
-              }
-              audio.playOrbChime();
-            }, 650);
-          }
-        }
+        // Broadcast to Realtime Live Stream
+        realtime.publishWish({
+          type: currentWishType,
+          story: noteStoryTitle,
+          name: name,
+          content: content,
+          time: timestamp
+        });
       }, 500);
     });
   }
@@ -466,7 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!archiveListContainer) return;
     if (archivedWishes.length === 0) {
       archiveListContainer.innerHTML = `
-        <div class="empty-archive">暂无被收纳的星愿，右侧卡片满 3 张后被挤出的卡片将汇聚于此。</div>
+        <div class="empty-archive">暂无被收纳的星愿，当大厅星愿超过 5 条后被挤出的心愿将汇聚于此永久珍藏。</div>
       `;
       return;
     }
