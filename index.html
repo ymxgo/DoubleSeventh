@@ -2,11 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>星汉 · 七夕 · 梦幻七夕 3D 粒子星空</title>
-
-  <script type="module" crossorigin src="/DoubleSeventh/assets/index-DJhnCteF.js"></script>
-  <link rel="stylesheet" crossorigin href="/DoubleSeventh/assets/index-CRVQZPno.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>星汉 · 七夕 · 梦幻 3D 粒子星空</title>
+  <script type="module" crossorigin src="/DoubleSeventh/assets/index-DFSzRYp4.js"></script>
+  <link rel="stylesheet" crossorigin href="/DoubleSeventh/assets/index-B3ZvNWLN.css">
 </head>
 <body>
   <!-- Fullscreen WebGL 3D Particle Canvas -->
@@ -30,18 +29,24 @@
       <span class="star-icon">🌌</span>
       <h1 class="main-title">星汉 · 七夕</h1>
     </div>
-    <p class="subtitle">金风玉露一相逢 便胜却人间无数 · 点击星空探索真实爱情故事</p>
+    <p class="subtitle">🪐 双向奔赴 · 奔赴山海与爱意 · 点击星空探索心动故事</p>
   </header>
+
+  <!-- Live Online Room Status Badge -->
+  <div id="live-status-pill" class="live-status-pill glassmorphism">
+    <span class="live-dot"></span>
+    <span class="live-text">实时星愿大厅</span>
+  </div>
 
   <!-- WASD Flight Keyboard Navigation Prompt (Strictly Hidden by Default) -->
   <div id="flight-hud" class="flight-hud" style="display: none;">
     ⌨️ 键盘 W / S 前进后退 · A / D 环绕星云
   </div>
 
-  <!-- Floating Wish Cards Carousel (Max 5 Visible Cards) -->
+  <!-- Floating Wish Cards Carousel (Max 5 Visible Cards on Desktop / 3 on Mobile) -->
   <div id="wish-cards-container" class="wish-cards-wrapper"></div>
 
-  <!-- Classical Qixi Poetry Verse Card -->
+  <!-- Classical Qixi Poetry Verse Card (Desktop only, subtle on mobile) -->
   <div class="poetry-card glassmorphism">
     <div class="poetry-symbol">鵲桥仙</div>
     <div id="poetry-line" class="poetry-content">
@@ -52,7 +57,7 @@
   <!-- Floating 3D Polaroid Active Badge & Remove Button -->
   <div id="polaroid-badge" class="polaroid-badge glassmorphism" style="display: none;">
     <span class="badge-icon">📷</span>
-    <span class="badge-text">3D 拍立得照片已悬浮于心前</span>
+    <span class="badge-text">3D 拍立得已悬浮于心前</span>
     <button id="remove-polaroid-btn" class="badge-remove-btn" title="卸下拍立得照片">&times;</button>
   </div>
 
@@ -63,132 +68,130 @@
       <div class="mode-tabs-wrapper">
         <div class="mode-tabs">
           <button class="tab-btn active" data-mode="bridge">
-            <span class="btn-icon">🌉</span> 鹊桥双人相会
+            <span class="btn-icon">🪐</span> <span class="tab-label">双向奔赴</span>
           </button>
-          <button class="tab-btn" data-mode="galaxy">
-            <span class="btn-icon">🌌</span> 浩如烟海星云
+          <button class="tab-btn desktop-only" data-mode="galaxy">
+            <span class="btn-icon">🌌</span> <span class="tab-label">浩瀚星河</span>
           </button>
           <button class="tab-btn" data-mode="reunion">
-            <span class="btn-icon">💖</span> 炽热心形星云
+            <span class="btn-icon">💘</span> <span class="tab-label">心动暴击</span>
           </button>
           <button class="tab-btn" data-mode="text">
-            <span class="btn-icon">✍️</span> 璀璨书法文字
+            <span class="btn-icon">✍️</span> <span class="tab-label">私藏告白</span>
           </button>
         </div>
 
-        <!-- Glowing Crystal Memory Sphere Orb (右上角拾光宝珠) -->
-        <button id="memory-orb-btn" class="memory-crystal-orb" title="星语拾光宝阁 · 点击查看历史回忆录">
-          <span class="orb-inner-sphere">🔮</span>
-          <span id="orb-count-badge" class="orb-badge">0</span>
-          <span class="orb-halo"></span>
+        <!-- Glowing 3D Crystal Memory Sphere Orb (拾光宝阁 / 记忆胶囊) -->
+        <button id="memory-orb-btn" class="memory-crystal-orb" title="🔮 记忆胶囊 / 拾光宝阁">
+          <div class="orb-inner-sphere">🔮</div>
+          <div id="orb-count-badge" class="orb-badge">0</div>
         </button>
       </div>
 
-      <!-- Lower Row: Gameplay Controls Group -->
+      <!-- Lower Row: Gameplay & Interaction Controls Group -->
       <div class="control-group">
-        <!-- Pure Wish Lantern Modal Trigger -->
-        <button id="open-wish-btn" class="wish-btn">
-          ✨ 许下七夕星愿
+        <!-- Wish Trigger Button (投递心动) -->
+        <button id="open-wish-btn" class="wish-btn" title="投递我的七夕星愿">
+          <span class="btn-icon">💌</span> <span class="btn-text">投递心动</span>
         </button>
 
-        <!-- 3D Polaroid Photo Upload Button -->
-        <button id="polaroid-upload-btn" class="polaroid-btn" title="上传照片生成 3D 浮空拍立得相片">
-          <span class="btn-icon">📷</span> <span class="btn-text">上传拍立得</span>
+        <!-- Polaroid Custom Photo Upload (浪漫定格) -->
+        <button id="polaroid-upload-btn" class="polaroid-btn" title="上传定格回忆的拍立得照片">
+          <span class="btn-icon">📸</span> <span class="btn-text">浪漫定格</span>
         </button>
         <input type="file" id="polaroid-file-input" accept="image/*" style="display: none;" />
 
-        <!-- Custom Text Morph Input -->
-        <div class="input-box">
-          <input type="text" id="text-input" placeholder="输入自定义七夕祝福.." maxlength="10" value="七夕快乐" />
+        <!-- Custom Calligraphy Input (Desktop Only) -->
+        <div class="input-box desktop-only">
+          <input type="text" id="text-input" placeholder="输入告白文字 (如: 执子之手)..." maxlength="8" value="七夕快乐" />
           <button id="update-text-btn" class="action-btn">变幻</button>
         </div>
 
-        <!-- Gameplay Option 1: Random Love Story Unlock -->
-        <button id="random-story-btn" class="icon-btn" title="随机抽签解锁真实爱情故事">
+        <button id="random-story-btn" class="action-btn desktop-only">
           <span class="btn-icon">🎲</span> <span class="btn-text">随机探索故事</span>
         </button>
 
-        <!-- Gameplay Option 2: Magpie Bridge Building Interactive Game Mode -->
-        <button id="game-btn" class="icon-btn" title="开启喜鹊筑桥互动游戏">
+        <button id="game-btn" class="action-btn desktop-only">
           <span class="btn-icon">🕊️</span> <span class="btn-text">喜鹊筑桥小游戏</span>
         </button>
 
-        <!-- Gameplay Option 3: Auto 3D Orbit Camera Tour -->
-        <button id="tour-btn" class="icon-btn" title="开启/关闭 3D 星空自动漫游镜头">
+        <button id="tour-btn" class="action-btn desktop-only">
           <span class="btn-icon">🎥</span> <span class="btn-text">星空漫游</span>
         </button>
 
-        <!-- Audio Music Toggle -->
-        <button id="music-btn" class="icon-btn" title="开启/关闭空灵背景音">
+        <!-- Romantic Background Melody Synth Button -->
+        <button id="music-btn" class="icon-btn" title="开启天籁琴音">
           <span class="music-icon">🎵</span> <span class="music-text">播放天籁</span>
         </button>
       </div>
     </div>
   </main>
 
-  <!-- Interactive Love Story Modal -->
-  <div id="story-modal" class="modal">
-    <div class="modal-content story-modal-content glassmorphism">
+  <!-- Wish Dialog Modal -->
+  <div id="wish-modal" class="modal">
+    <div class="modal-content glassmorphism">
       <div class="modal-header">
-        <div class="story-tag-badge" id="story-tag">真实情缘故事</div>
+        <h2 id="wish-modal-title">💌 投递心动 · 实时星愿大厅</h2>
+        <button id="close-wish-btn" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="wish-modal-desc" class="modal-desc">
+          写下你的心动告白或真挚祝福，它将化作黄金流星在全网所有在线网友的星空中实时划过！
+        </p>
+        <div class="form-group">
+          <label for="wish-name-input">您的专属昵称 / 代号</label>
+          <input type="text" id="wish-name-input" placeholder="例如：纯爱战神、哨兵、执伞待月人..." maxlength="12" value="哨兵" />
+        </div>
+        <div class="form-group">
+          <label id="wish-content-label" for="wish-input">您的心动告白</label>
+          <textarea id="wish-input" rows="3" placeholder="愿执子之手，与子偕老；愿所求皆如愿..." maxlength="80"></textarea>
+        </div>
+        <button id="submit-wish-btn" class="submit-btn">
+          ✨ 投递放飞流星 (全网广播)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Dialog Modal -->
+  <div id="story-modal" class="modal">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <span id="story-tag" class="story-tag-badge">神话传说</span>
         <button id="close-story-btn" class="close-btn">&times;</button>
       </div>
       <div class="modal-body">
         <div class="story-title-box">
-          <span class="story-icon" id="story-icon">🌉</span>
-          <h2 id="story-title">《牛郎织女 · 鹊桥相会》</h2>
+          <span id="story-icon" class="story-icon">🌌</span>
+          <h2 id="story-title">《牛郎织女·鹊桥相会》</h2>
         </div>
-        <blockquote class="story-quote" id="story-quote">
-          “金风玉露一相逢，便胜却人间无数。”
-        </blockquote>
-        <p class="story-narrative" id="story-content">
-          故事加载中..
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button id="story-wish-trigger" class="submit-btn">✨ 写下这段爱情的感悟札记 ✨</button>
+        <p id="story-quote" class="story-quote">“金风玉露一相逢，便胜却人间无数。”</p>
+        <div id="story-content" class="story-narrative">
+          传说织女是天上的仙女，牛郎是人间的凡人。二人真心相爱却被天河阻隔。每逢七夕，千万只喜鹊自人间飞上银河，搭起一座横跨星河的鹊桥，成全这对恋人一岁一相逢的刻骨爱恋。
+        </div>
+        <button id="story-wish-trigger" class="submit-btn">
+          ✍️ 写下这篇爱情故事的感悟札记
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Interactive Wish & Story Note Modal -->
-  <div id="wish-modal" class="modal">
-    <div id="wish-modal-content" class="modal-content glassmorphism">
-      <div class="modal-header">
-        <h2 id="wish-modal-title">✨ 七夕星语 · 许愿池</h2>
-        <button id="close-wish-btn" class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p id="wish-modal-desc" class="modal-desc">写下你的七夕祝福或心愿，它将化作千颗黄金流星飞入银河星海！</p>
-        <div class="form-group">
-          <label for="wish-name-input">您的称呼 / 昵称</label>
-          <input type="text" id="wish-name-input" placeholder="例如：织女的守护者 / 匿名的星愿人" maxlength="12" />
-        </div>
-        <div class="form-group">
-          <label id="wish-content-label" for="wish-input">您的七夕心愿</label>
-          <textarea id="wish-input" rows="4" placeholder="愿执子之手，与子偕老；愿所求皆如愿..." maxlength="80"></textarea>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="submit-wish-btn" class="submit-btn">投递放飞流星 ✨</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Memory Archive Modal (星语拾光宝阁) -->
+  <!-- Memory Archive Gallery Modal (🔮 记忆胶囊 / 拾光宝阁) -->
   <div id="archive-modal" class="modal">
     <div class="modal-content archive-modal-content glassmorphism">
       <div class="modal-header">
         <div class="archive-header-title">
           <span class="orb-icon">🔮</span>
-          <h2>星语拾光宝阁 · 回忆录</h2>
+          <h2>记忆胶囊 · 拾光宝阁</h2>
         </div>
         <button id="close-archive-btn" class="close-btn">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="modal-desc">这里珍藏着所有被拾光宝珠收纳的七夕星愿与爱情感悟札记。</p>
+        <p class="modal-desc">
+          当实时大厅星愿超过 5 条时，最早的心愿将汇入这枚星光记忆胶囊，永久珍藏。
+        </p>
         <div id="archive-list-container" class="archive-list-container">
-          <div class="empty-archive">暂无被收纳的星愿，右侧卡片满 5 张后被挤出的卡片将汇聚于此。</div>
+          <!-- Dynamically populated -->
         </div>
       </div>
     </div>
